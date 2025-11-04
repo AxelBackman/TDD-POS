@@ -1,5 +1,11 @@
 package org.example.Product;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import org.example.Money;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -173,8 +179,26 @@ public class UnitPriceWithPantTest {
         }
     }
 
+    @Test
+    @DisplayName("test with spy: adds pant on top of base price and delegates")
+    void addsPantOnTopOfBasePriceAndDelegates() {
+        UnitPrice realBase = new UnitPrice(new Money(1000)); // 10 sek per piece
+        UnitPrice baseSpy = spy(realBase);
 
+        UnitPriceWithPant sut = new UnitPriceWithPant(baseSpy, new Money(200)); // 2 kr pant per piece
+        Quantity q = new Quantity(3, Unit.PIECE);
 
-    
+        // control basePrice calculation - we don't depend on the math in UnitPrice
+        doReturn(new Money(1234)).when(baseSpy).calculatePrice(q);
+
+        Money total = sut.calculatePrice(q);
+
+        // verify delegation
+        verify(baseSpy, times(1)).calculatePrice(q);
+
+        // assert pant added correctly: 1234 + 3*200 = 1834 sek
+        assertEquals(1834L, total.getAmountInMinorUnits());
+    }
+
     
 }

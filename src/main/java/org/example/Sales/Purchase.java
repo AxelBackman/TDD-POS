@@ -132,26 +132,26 @@ public class Purchase {
 
     }
 
-public void applyDiscounts() {
-    if (discountManager == null) {
-        throw new IllegalStateException("DiscountManager is required for discounts");
+    public void applyDiscounts() {
+        if (discountManager == null) {
+            throw new IllegalStateException("DiscountManager is required for discounts");
+        }
+
+        Map<Product, Quantity> updated = new LinkedHashMap<>();
+        Map<Product, Product> chosen  = new LinkedHashMap<>();
+
+        for (var e : items.entrySet()) {
+            Product base = e.getKey();
+            Quantity qty = e.getValue();
+            Product priced = discountManager.getBestDiscount(base, qty);
+
+            updated.put(base, qty);        // simple copy
+            chosen.put(base, priced);      // record mapping base -> priced
+        }
+
+        items = updated;
+        pricedByBase = chosen;
     }
-
-    Map<Product, Quantity> updated = new LinkedHashMap<>();
-    Map<Product, Product> chosen  = new LinkedHashMap<>();
-
-    for (var e : items.entrySet()) {
-        Product base = e.getKey();
-        Quantity qty = e.getValue();
-        Product priced = discountManager.getBestDiscount(base, qty);
-
-        updated.put(base, qty);        // simple copy
-        chosen.put(base, priced);      // record mapping base -> priced
-    }
-
-    items = updated;
-    pricedByBase = chosen;
-}
 
     public Cashier getCashier(){ return cashier; }
 
